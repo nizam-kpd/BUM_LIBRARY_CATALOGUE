@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>BUM MADRASA LIBRARY</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Top Branding Header -->
+        <div class="header">
+            <div class="logo-container">
+                <div class="logo">📚</div>
+            </div>
+            <h1>BUM MADRASA LIBRARY</h1>
+            <div class="gold-line"></div>
+            <p class="subtitle">അറിവിന്റെ മനോഹര ലോകത്തേക്ക് സ്വാഗതം</p>
+            <div class="header-actions">
+                <button class="donate-btn" onclick="openDonateModal()">
+                    <span>💝</span> സംഭാവനകൾ
+                </button>
+                <button class="issued-btn" onclick="showBorrowView()">
+                    <span>📢</span> വിതരണ ലിസ്റ്റ്
+                </button>
+                <button class="admin-btn" onclick="openAdminModal()">
+                    <span>⚙️</span> അഡ്മിൻ
+                </button>
+            </div>
+        </div>
+
+        <!-- Sticky Floating Search Container -->
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="search"
+                    placeholder="പുസ്തകം അല്ലെങ്കിൽ എഴുത്തുകാരനെ തിരയുക...">
+            </div>
+        </div>
+
+        <!-- 1. Category Selection View Panel (Landing Screen) -->
+        <div id="category-panel" class="view-panel">
+            <h2 class="category-section-title">
+                <span>📚</span> കാറ്റഗറികൾ തിരഞ്ഞെടുക്കുക
+            </h2>
+            <div id="categories-grid" class="category-grid">
+                <!-- Dynamically populated categories will appear here -->
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                    <p>ലോഡ് ചെയ്യുന്നു...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Book Listing View Panel (Sub-screen, Hidden on start) -->
+        <div id="books-panel" class="view-panel hidden">
+            <div class="view-header">
+                <button class="back-btn" onclick="showCategoryView()">
+                    <span>⬅️</span> മടങ്ങുക
+                </button>
+                <div class="active-category-title" id="active-category-title">കാറ്റഗറി</div>
+            </div>
+            
+            <div class="books-grid" id="books-grid">
+                <!-- Books in the selected category will appear here -->
+            </div>
+        </div>
+
+        <!-- 3. Search Results Panel (Hidden on start) -->
+        <div id="search-panel" class="view-panel hidden">
+            <div class="view-header">
+                <button class="back-btn" onclick="clearSearchAndReturn()">
+                    <span>⬅️</span> മടങ്ങുക
+                </button>
+                <div class="active-category-title">തിരച്ചിൽ ഫലങ്ങൾ</div>
+            </div>
+            <div id="search-results-info" class="results-info"></div>
+            <div class="books-grid" id="search-results-grid">
+                <!-- Matching search results will appear here -->
+            </div>
+        </div>
+
+        <!-- 4. Borrowing/Issuance Tracker Panel (Hidden on start) -->
+        <div id="borrow-panel" class="view-panel hidden">
+            <div class="view-header">
+                <button class="back-btn" onclick="showCategoryView()">
+                    <span>⬅️</span> മടങ്ങുക
+                </button>
+                <div class="active-category-title">പുസ്തക വിതരണ ലിസ്റ്റ്</div>
+            </div>
+            
+            <div class="borrow-info-box">
+                <p>📌 നിലവിൽ ആളുകൾ വായിക്കാൻ കൊണ്ടുപോയിട്ടുള്ള പുസ്തകങ്ങളുടെ ലിസ്റ്റ് താഴെ കാണാം.</p>
+            </div>
+
+            <div class="borrow-grid" id="borrow-list-grid">
+                <!-- Borrowed books list will appear here -->
+                <div class="loader-container">
+                    <div class="spinner"></div>
+                    <p>ലോഡ് ചെയ്യുന്നു...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Photo Overlay Modal -->
+        <div id="image-modal" class="modal" onclick="closeImageModal()">
+            <button class="modal-close" onclick="closeImageModal()">&times;</button>
+            <img id="modal-img" class="modal-content" src="" alt="Full Screen Cover" onclick="event.stopPropagation()">
+        </div>
+
+        <!-- Donation Modal Popup -->
+        <div id="donate-modal" class="modal" onclick="closeDonateModal()">
+            <div class="modal-content donate-modal-content" onclick="event.stopPropagation()">
+                <div class="donate-modal-header">
+                    <span class="donate-icon">💝</span>
+                    <h3>സംഭാവനകൾ നൽകാം</h3>
+                    <div class="gold-line" style="margin: 8px auto; width: 50px;"></div>
+                </div>
+                <div class="donate-modal-body">
+                    <p>നമ്മുടെ ലൈബ്രറിയുടെ വളർച്ചയ്ക്കായി പുസ്തകങ്ങളോ ക്യാഷോ സംഭാവന ചെയ്യാൻ താത്പര്യമുള്ളവർ ദയവായി ഉസ്താദുമായി ബന്ധപ്പെടുക.</p>
+                </div>
+                <a class="whatsapp-btn donate-whatsapp-btn" id="donate-whatsapp-btn" href="#" target="_blank">
+                    <span>💬</span> ഉസ്താദുമായി വാട്സാപ്പിൽ ബന്ധപ്പെടുക
+                </a>
+                <button class="donate-close-btn" onclick="closeDonateModal()">മടങ്ങുക</button>
+            </div>
+        </div>
+
+        <!-- Admin Modal Popup -->
+        <div id="admin-modal" class="modal">
+            <div class="modal-content admin-modal-content" onclick="event.stopPropagation()">
+                <div class="admin-modal-header">
+                    <span class="admin-icon">⚙️</span>
+                    <h3>അഡ്മിൻ പാനൽ</h3>
+                    <div class="gold-line" style="margin: 8px auto; width: 50px;"></div>
+                </div>
+                
+                <!-- Password Prompt -->
+                <div id="admin-auth" class="admin-auth-section">
+                    <p class="admin-prompt-text">ലൈബ്രേറിയൻ പാസ്‌വേഡ് നൽകുക:</p>
+                    <input type="password" id="admin-pass" class="admin-input-field" placeholder="അഡ്മിൻ പാസ്‌വേഡ്">
+                    <button class="whatsapp-btn admin-login-btn" onclick="checkAdminPassword()">ലോഗിൻ</button>
+                    <button class="donate-close-btn" style="margin-top: 15px;" onclick="closeAdminModal()">മടങ്ങുക</button>
+                </div>
+                
+                <!-- Admin Dashboard (Hidden by default until logged in) -->
+                <div id="admin-dashboard" class="admin-dashboard-section hidden">
+                    
+                    <!-- Tab Buttons inside admin -->
+                    <div class="admin-tabs">
+                        <button id="tab-issue-btn" class="admin-tab-btn active" onclick="switchAdminTab('issue')">വിതരണം</button>
+                        <button id="tab-return-btn" class="admin-tab-btn" onclick="switchAdminTab('return')">തിരികെ സ്വീകരിക്കൽ</button>
+                    </div>
+                    
+                    <!-- Issue Book Tab -->
+                    <div id="admin-issue-tab" class="admin-tab-content">
+                        <form id="issue-form" onsubmit="handleIssueBookForm(event)">
+                            <div class="admin-form-group">
+                                <label for="issue-book-select">പുസ്തകം തിരഞ്ഞെടുക്കുക:</label>
+                                <select id="issue-book-select" class="admin-input-field" required>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="admin-form-group">
+                                <label for="borrower-name">ആളുടെ പേര്:</label>
+                                <input type="text" id="borrower-name" class="admin-input-field" placeholder="വാങ്ങുന്ന ആളുടെ പേര്" required>
+                            </div>
+                            <div class="admin-form-group">
+                                <label for="borrow-date">വാങ്ങിയ തീയതി:</label>
+                                <input type="text" id="borrow-date" class="admin-input-field" placeholder="DD/MM/YYYY" required>
+                            </div>
+                            <div class="admin-form-group">
+                                <label for="return-date">തിരികെ നൽകേണ്ട തീയതി:</label>
+                                <input type="text" id="return-date" class="admin-input-field" placeholder="DD/MM/YYYY" required>
+                            </div>
+                            <button type="submit" class="whatsapp-btn admin-submit-btn">🤝 പുസ്തകം വിതരണം ചെയ്യുക</button>
+                        </form>
+                    </div>
+                    
+                    <!-- Return Book Tab -->
+                    <div id="admin-return-tab" class="admin-tab-content hidden">
+                        <div class="admin-return-list-container">
+                            <p class="admin-prompt-text" style="text-align: left; margin-bottom: 10px;">തിരികെ സ്വീകരിക്കേണ്ട പുസ്തകം ക്ലിക്ക് ചെയ്യുക:</p>
+                            <div class="admin-return-list" id="admin-return-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Script Instruction Alert if URL is empty -->
+                    <div id="script-url-warning" class="script-url-warning hidden">
+                        ⚠️ <b>ലിങ്ക് സെറ്റ് ചെയ്തിട്ടില്ല:</b> ഗൂഗിൾ ഷീറ്റിലേക്ക് വിവരങ്ങൾ തത്സമയം മാറ്റാൻ ആവശ്യമായ Apps Script വെബ് ലിങ്ക് (URL) `script.js` ഫയലിൽ കൊടുത്തിട്ടില്ല. ഇത് കോൺഫിഗർ ചെയ്യാനുള്ള നിർദ്ദേശങ്ങൾ മുകളിൽ നൽകിയിട്ടുണ്ട്.
+                    </div>
+                    
+                    <button class="donate-close-btn" style="margin-top: 20px;" onclick="logoutAdmin()">ലോഗ് ഔട്ട്</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 BUM Madrasa Library</p>
+            <p>Powered by <a class="footer-gold" href="#">Google Sheets Database</a></p>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
